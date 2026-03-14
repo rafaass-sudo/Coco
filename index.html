@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akses Kamera Dasar Full Screen</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden; /* Mencegah scrollbar */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: black;
+            font-family: sans-serif;
+        }
+        #mainContainer {
+            position: relative; /* Wadah untuk video dan objek */
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        video {
+            position: absolute; /* Video mengisi seluruh wadah */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Video memenuhi wadah tanpa distorsi */
+            transform: scaleX(-1); /* Efek cermin, penting untuk interaksi tangan */
+        }
+        #objekMerah {
+            position: absolute; /* Objek bisa digerakkan di atas video */
+            width: 50px;
+            height: 50px;
+            background-color: red;
+            border-radius: 50%; /* Membuat objek menjadi lingkaran */
+            cursor: pointer; /* Menunjukkan objek bisa diinteraksi */
+            display: none; /* Disembunyikan sampai kamera siap */
+            z-index: 10; /* Pastikan objek berada di depan video */
+        }
+        #errorMsg {
+            position: absolute;
+            color: white;
+            text-align: center;
+            display: none;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mainContainer">
+        <video id="videoApp" autoplay playsinline></video>
+        
+        <div id="objekMerah"></div>
+        
+        <div id="errorMsg">
+            <h1>Gagal Mengakses Kamera</h1>
+            <p>Pastikan Anda memberikan izin akses kamera saat diminta oleh browser dan menggunakan HTTPS.</p>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi utama untuk meminta izin dan memulai video
+        async function startCamera() {
+            try {
+                // Meminta akses ke media (video saja, tanpa audio)
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                
+                // Mendapatkan elemen video dan objek dari HTML
+                const videoElement = document.getElementById('videoApp');
+                const objekElement = document.getElementById('objekMerah');
+                
+                // Menghubungkan stream kamera ke elemen video
+                videoElement.srcObject = stream;
+                
+                // Tampilkan objek merah setelah kamera siap
+                objekElement.style.display = 'block';
+            } catch (error) {
+                // Menampilkan pesan error jika akses ditolak atau ada masalah lain
+                console.error("Gagal mengakses kamera: ", error);
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+
+        // Menjalankan fungsi startCamera saat halaman selesai dimuat
+        window.addEventListener('load', startCamera);
+    </script>
+
+</body>
+</html>
